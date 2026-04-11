@@ -15,7 +15,7 @@ const BUDGETS = ['bajo', 'medio', 'alto'];
 const PLACE_TYPES = ['restaurante', 'hotel', 'bar/discoteca'];
 const AMBIENTES = ['familiar', 'romántico', 'rumbero', 'tranquilo'];
 
-export default function OnboardingScreen({ navigation }: any) {
+export default function OnboardingScreen({ navigation, onLogin }: any) {
   const [budget, setBudget] = useState('');
   const [placeTypes, setPlaceTypes] = useState<string[]>([]);
   const [ambientes, setAmbientes] = useState<string[]>([]);
@@ -30,26 +30,26 @@ export default function OnboardingScreen({ navigation }: any) {
   };
 
   const handleSave = async () => {
-    if (!budget || placeTypes.length === 0 || ambientes.length === 0) {
-      Alert.alert('Error', 'Por favor completa todas las preferencias');
-      return;
-    }
-    setLoading(true);
-    try {
-      const userStr = await AsyncStorage.getItem('user');
-      const user = JSON.parse(userStr!);
-      await api.post(ENDPOINTS.USERS.PREFERENCES(user.id), {
-        budget,
-        placeType: placeTypes,
-        ambiente: ambientes,
-      });
-      navigation.replace('Home');
-    } catch (error) {
-      Alert.alert('Error', 'No se pudieron guardar las preferencias');
-    } finally {
-      setLoading(false);
-    }
-  };
+  if (!budget || placeTypes.length === 0 || ambientes.length === 0) {
+    Alert.alert('Error', 'Por favor completa todas las preferencias');
+    return;
+  }
+  setLoading(true);
+  try {
+    const userStr = await AsyncStorage.getItem('user');
+    const user = JSON.parse(userStr!);
+    await api.post(ENDPOINTS.USERS.PREFERENCES(user.id), {
+      budget,
+      placeType: placeTypes,
+      ambiente: ambientes,
+    });
+    onLogin();
+  } catch (error) {
+    Alert.alert('Error', 'No se pudieron guardar las preferencias');
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <View style={styles.container}>
