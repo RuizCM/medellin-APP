@@ -1,3 +1,4 @@
+import { authService } from '../services/auth.service';
 import React, { useEffect, useState } from 'react';
 import {
   View,
@@ -13,7 +14,7 @@ import api from '../services/api';
 import { ENDPOINTS } from '../constants/api';
 import { Place } from '../types';
 
-export default function HomeScreen({ navigation }: any) {
+export default function HomeScreen({ navigation, onLogout }: any) {
   const [places, setPlaces] = useState<Place[]>([]);
   const [loading, setLoading] = useState(true);
   const [userName, setUserName] = useState('');
@@ -34,6 +35,11 @@ export default function HomeScreen({ navigation }: any) {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleLogout = async () => {
+    await authService.logout();
+    onLogout();
   };
 
   const openMaps = (lat: number, lng: number) => {
@@ -83,9 +89,14 @@ export default function HomeScreen({ navigation }: any) {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.greeting}>Hola, {userName}</Text>
-        <Text style={styles.headerSubtitle}>Lugares recomendados para ti</Text>
-      </View>
+  <View>
+    <Text style={styles.greeting}>Hola, {userName}</Text>
+    <Text style={styles.headerSubtitle}>Lugares recomendados para ti</Text>
+  </View>
+    <TouchableOpacity onPress={handleLogout}>
+      <Text style={styles.logoutText}>Salir</Text>
+    </TouchableOpacity>
+  </View>
       <FlatList
         data={places}
         keyExtractor={item => item.id}
@@ -123,6 +134,7 @@ const styles = StyleSheet.create({
   priceRange: { fontSize: 16, color: '#1D6FA5', fontWeight: 'bold' },
   category: { fontSize: 11, color: '#888', marginTop: 2, marginBottom: 8 },
   description: { fontSize: 14, color: '#555', lineHeight: 20, marginBottom: 8 },
+  logoutText: { color: '#fff', fontSize: 14, fontWeight: 'bold' },
   schedule: { fontSize: 12, color: '#888', marginBottom: 12 },
   cardFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   tags: { flexDirection: 'row', gap: 6 },
