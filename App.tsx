@@ -39,7 +39,9 @@ export default function App() {
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         {isAuthenticated ? (
           <>
-            <Stack.Screen name="Home" component={HomeScreen} />
+            <Stack.Screen name="Home">
+              {(props) => <HomeScreen {...props} onLogout={() => setIsAuthenticated(false)} />}
+            </Stack.Screen>
             <Stack.Screen
               name="PlaceDetail"
               component={PlaceDetailScreen}
