@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { authService } from '../services/auth.service';
 
-export default function RegisterScreen({ navigation }: any) {
+export default function RegisterScreen({ navigation, onLogin }: any) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -25,16 +25,16 @@ export default function RegisterScreen({ navigation }: any) {
       Alert.alert('Error', 'La contraseña debe tener mínimo 6 caracteres');
       return;
     }
-    setLoading(true);
-    try {
-      await authService.register({ name, email, password });
-      navigation.replace('Onboarding');
-    } catch (error: any) {
+  setLoading(true);
+  try {
+    await authService.register({ name, email, password });
+    navigation.navigate('Onboarding');
+  } catch (error: any) {
       Alert.alert('Error', error.response?.data?.message || 'Error al registrarse');
-    } finally {
+  } finally {
       setLoading(false);
-    }
-  };
+  }
+};
 
   return (
     <View style={styles.container}>
